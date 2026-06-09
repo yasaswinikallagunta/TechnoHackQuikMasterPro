@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Master Pro Dashboard</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#0f172a;
+min-height:100vh;
+overflow-x:hidden;
+color:white;
+}
+
+body::before{
+content:"";
+position:fixed;
+width:600px;
+height:600px;
+background:#7c3aed;
+filter:blur(250px);
+top:-150px;
+left:-150px;
+opacity:.4;
+}
+
+body::after{
+content:"";
+position:fixed;
+width:500px;
+height:500px;
+background:#06b6d4;
+filter:blur(250px);
+bottom:-100px;
+right:-100px;
+opacity:.4;
+}
+
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 40px;
+backdrop-filter:blur(20px);
+background:rgba(255,255,255,.05);
+border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+}
+
+.right-nav{
+display:flex;
+gap:20px;
+align-items:center;
+}
+
+.logout{
+background:#ef4444;
+padding:10px 20px;
+border:none;
+border-radius:10px;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+.hero{
+padding:40px;
+}
+
+.hero h1{
+font-size:42px;
+margin-bottom:10px;
+}
+
+.hero p{
+color:#cbd5e1;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+padding:20px 40px;
+}
+
+.stat-card{
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+transition:.4s;
+}
+
+.stat-card:hover{
+transform:translateY(-8px);
+}
+
+.stat-card h2{
+font-size:32px;
+margin-bottom:8px;
+}
+
+.categories{
+padding:30px 40px;
+}
+
+.categories h2{
+margin-bottom:25px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+padding:25px;
+border-radius:20px;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.1);
+cursor:pointer;
+transition:.4s;
+}
+
+.card:hover{
+transform:translateY(-10px) scale(1.03);
+box-shadow:0 0 30px rgba(124,58,237,.6);
+}
+
+.card h3{
+font-size:22px;
+margin-bottom:10px;
+}
+
+.card p{
+color:#cbd5e1;
+}
+
+.start-btn{
+margin-top:15px;
+padding:10px 20px;
+border:none;
+border-radius:10px;
+background:linear-gradient(135deg,#06b6d4,#8b5cf6);
+color:white;
+cursor:pointer;
+font-weight:bold;
+transition:.4s;
+}
+.start-btn:hover{
+    transform:scale(1.08);
+    box-shadow:0 0 25px #8b5cf6;
+}
+.particles span{
+    position:fixed;
+    width:8px;
+    height:8px;
+    background:white;
+    border-radius:50%;
+    opacity:.6;
+    animation:floatParticle 10s linear infinite;
+}
+
+.particles span:nth-child(1){left:10%;animation-delay:0s;}
+.particles span:nth-child(2){left:20%;animation-delay:2s;}
+.particles span:nth-child(3){left:35%;animation-delay:4s;}
+.particles span:nth-child(4){left:50%;animation-delay:1s;}
+.particles span:nth-child(5){left:65%;animation-delay:5s;}
+.particles span:nth-child(6){left:75%;animation-delay:3s;}
+.particles span:nth-child(7){left:85%;animation-delay:6s;}
+.particles span:nth-child(8){left:95%;animation-delay:2s;}
+
+@keyframes floatParticle{
+    0%{
+        bottom:-20px;
+        transform:translateY(0);
+    }
+    100%{
+        bottom:110%;
+        transform:translateY(-100vh);
+    }
+}
+.html-card{
+background:linear-gradient(135deg,#ff512f,#dd2476);
+}
+
+.css-card{
+background:linear-gradient(135deg,#00c6ff,#0072ff);
+}
+
+.js-card{
+background:linear-gradient(135deg,#f7971e,#ffd200);
+color:black;
+}
+
+.python-card{
+background:linear-gradient(135deg,#11998e,#38ef7d);
+}
+
+.java-card{
+background:linear-gradient(135deg,#fc466b,#3f5efb);
+}
+
+.c-card{
+background:linear-gradient(135deg,#8e2de2,#4a00e0);
+}
+
+.aws-card{
+background:linear-gradient(135deg,#ff8008,#ffc837);
+color:black;
+}
+
+.dbms-card{
+background:linear-gradient(135deg,#00b09b,#96c93d);
+}
+
+.aptitude-card{
+background:linear-gradient(135deg,#ff6a00,#ee0979);
+}
+
+.coding-card{
+background:linear-gradient(135deg,#36d1dc,#5b86e5);
+}
+.card:active{
+transform:scale(.95);
+}
+.card:hover h3{
+transform:scale(1.1);
+transition:.3s;
+}
+
+.card:hover{
+box-shadow:
+0 0 20px rgba(255,255,255,.3),
+0 0 40px rgba(255,255,255,.2);
+}
+.hero h1{
+animation: glowText 2s infinite alternate;
+}
+
+@keyframes glowText{
+from{
+text-shadow:0 0 10px #fff;
+}
+to{
+text-shadow:
+0 0 20px #06b6d4,
+0 0 40px #8b5cf6;
+}
+}
+</style>
+
+</head>
+<body>
+
+<div class="navbar">
+
+<div class="logo">
+🎓 Quiz Master Pro
+</div>
+
+<div class="right-nav">
+<i class="fa-solid fa-bell"></i>
+<i class="fa-solid fa-user"></i>
+
+<button class="logout" onclick="logout()">
+Logout
+</button>
+</div>
+
+</div>
+
+<div class="hero">
+
+<h1 id="welcomeText">
+Welcome 👋
+</h1>
+
+<p>
+Master coding skills and test your knowledge
+with interactive quizzes.
+</p>
+
+</div>
+
+<div class="stats">
+
+<div class="stat-card">
+<h2>10</h2>
+<p>Categories</p>
+</div>
+
+<div class="stat-card">
+<h2>20</h2>
+<p>Questions per category</p>
+</div>
+
+<div class="stat-card">
+<h2>0</h2>
+<p>Quizzes Taken</p>
+</div>
+
+<div class="stat-card">
+<h2>0%</h2>
+<p>Highest Score</p>
+</div>
+
+</div>
+
+<div class="categories">
+
+<h2>🔥 Popular Categories</h2>
+
+<div class="grid">
+
+<div class="card html-card">
+<h3> HTML</h3>
+<p>Learn structure of web pages</p>
+<button class="start-btn" onclick="selectCategory('HTML')">
+Start Quiz
+</button>
+</div>
+
+<div class="card css-card">
+<h3> CSS</h3>
+<p>Master web styling concepts</p>
+<button class="start-btn" onclick="selectCategory('CSS')">
+Start Quiz
+</button>
+</div>
+
+<div class="card js-card">
+<h3> JavaScript</h3>
+<p>Programming for the web</p>
+<button class="start-btn" onclick="selectCategory('JavaScript')">
+Start Quiz
+</button>
+</div>
+
+<div class="card python-card">
+<h3> Python</h3>
+<p>Popular programming language</p>
+<button class="start-btn" onclick="selectCategory('Python')">
+Start Quiz
+</button>
+</div>
+
+<div class="card java-card">
+<h3> Java</h3>
+<p>Object oriented programming</p>
+<button class="start-btn" onclick="selectCategory('Java')">
+Start Quiz
+</button>
+</div>
+
+<div class="card c-card">
+<h3> C Programming</h3>
+<p>Strong programming basics</p>
+<button class="start-btn" onclick="selectCategory('C Programming')">
+Start Quiz
+</button>
+</div>
+
+<div class="card aws-card">
+<h3>AWS</h3>
+<p>Cloud computing concepts</p>
+<button class="start-btn" onclick="selectCategory('AWS')">
+Start Quiz
+</button>
+</div>
+
+<div class="card dbms-card">
+<h3> DBMS</h3>
+<p>Database management systems</p>
+<button class="start-btn" onclick="selectCategory('DBMS')">
+Start Quiz
+</button>
+</div>
+
+<div class="card aptitude-card">
+<h3> Aptitude</h3>
+<p>Improve logical reasoning</p>
+<button class="start-btn" onclick="selectCategory('Aptitude')">
+Start Quiz
+</button>
+</div>
+
+<div class="card coding-card">
+<h3> Competitive Coding</h3>
+<p>Sharpen problem solving skills</p>
+<button class="start-btn" onclick="selectCategory('Competitive Coding')">
+Start Quiz
+</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const currentUser =
+JSON.parse(localStorage.getItem("currentUser"));
+
+if(currentUser){
+document.getElementById("welcomeText").innerText =
+`Welcome ${currentUser.name} 👋`;
+}
+
+function logout(){
+localStorage.removeItem("currentUser");
+window.location.href="login.html";
+}
+function selectCategory(category){
+
+localStorage.setItem(
+"selectedCategory",
+category
+);
+
+window.location.href="instructions.html";
+
+}
+</script>
+<div class="particles">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+</body>
+</html>

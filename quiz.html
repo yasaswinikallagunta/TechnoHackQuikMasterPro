@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Quiz Master Pro</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:linear-gradient(
+135deg,
+#0f172a,
+#1e1b4b,
+#312e81,
+#4c1d95
+);
+background-size:400% 400%;
+animation:bgMove 10s ease infinite;
+color:white;
+min-height:100vh;
+padding:0;
+overflow:hidden;
+}
+
+.quiz-box{
+width:100%;
+min-height:100vh;
+padding:40px 60px 40px 220px;
+background:rgba(0,0,0,.15);
+backdrop-filter:blur(8px);
+}
+
+.category{
+color:#06b6d4;
+margin-bottom:15px;
+}
+
+.progress{
+width:100%;
+height:10px;
+background:#1e293b;
+border-radius:10px;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(
+90deg,
+#06b6d4,
+#8b5cf6
+);
+}
+
+.timer{
+float:right;
+font-weight:bold;
+color:#f59e0b;
+}
+
+.question{
+font-size:24px;
+margin:25px 0;
+}
+
+.option{
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+background:#1e293b;
+cursor:pointer;
+transition:.3s;
+}
+.option{
+display:block;
+}
+
+.option input{
+margin-right:10px;
+transform:scale(1.2);
+}
+.option:hover{
+background:#334155;
+}
+.option input:checked{
+accent-color:#22c55e;
+}
+
+.option{
+font-size:18px;
+padding:15px;
+border-radius:12px;
+transition:.3s;
+}
+
+.option:hover{
+border:1px solid #22c55e;
+}
+.next-btn{
+padding:14px 35px;
+border:none;
+border-radius:12px;
+background:linear-gradient(
+135deg,
+#06b6d4,
+#3b82f6
+);
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+transition:.3s;
+}
+
+.next-btn:hover{
+transform:translateY(-3px);
+box-shadow:0 0 20px rgba(59,130,246,.6);
+}
+.buttons{
+display:flex;
+justify-content:space-between;
+margin-top:25px;
+}
+#resultPopup{
+display:none;
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:500px;
+padding:40px;
+background:linear-gradient(135deg,#1e293b,#0f172a);
+color:white;
+border-radius:25px;
+text-align:center;
+box-shadow:0 0 40px rgba(59,130,246,.7);
+z-index:9999;
+}
+
+#resultPopup h2{
+font-size:32px;
+margin-bottom:15px;
+color:#22c55e;
+}
+
+#scoreText{
+font-size:24px;
+margin:20px 0;
+}
+
+#resultPopup button{
+padding:12px 30px;
+border:none;
+border-radius:10px;
+background:#ef4444;
+color:white;
+font-size:18px;
+cursor:pointer;
+}
+#questionPalette{
+position:fixed;
+left:20px;
+top:150px;
+
+width:120px;
+
+display:grid;
+grid-template-columns:repeat(2,1fr);
+
+gap:10px;
+}
+
+.q-btn{
+width:40px;
+height:40px;
+border:none;
+border-radius:8px;
+background:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+.answered{
+background:#22c55e;
+color:white;
+}
+
+.current{
+border:3px solid yellow;
+}
+@keyframes bgMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+#questionPalette{
+position:fixed;
+right:20px;
+top:100px;
+width:140px;
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+}
+
+.q-btn{
+width:40px;
+height:40px;
+border:none;
+border-radius:8px;
+background:white;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+.q-btn.answered{
+background:#22c55e;
+color:white;
+}
+
+.q-btn.notanswered{
+background:#ef4444;
+color:white;
+}
+#paletteLegend{
+position:fixed;
+left:20px;
+top:520px;
+
+background:rgba(255,255,255,0.08);
+padding:12px;
+border-radius:10px;
+
+width:120px;
+}
+
+.legend-item{
+display:flex;
+align-items:center;
+gap:8px;
+margin:8px 0;
+font-size:13px;
+color:white;
+}
+
+.legend-box{
+width:18px;
+height:18px;
+border-radius:4px;
+display:inline-block;
+}
+
+.answered{
+background:#22c55e;
+}
+
+.notanswered{
+background:#ef4444;
+}
+
+.current{
+background:white;
+border:1px solid #000;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="quiz-box">
+<div id="questionPalette"></div>
+<h2 class="category"
+id="categoryName">
+Category
+</h2>
+<div id="paletteLegend">
+
+<div class="legend-item">
+<span class="legend-box answered"></span>
+Answered
+</div>
+
+<div class="legend-item">
+<span class="legend-box notanswered"></span>
+Not Answered
+</div>
+
+<div class="legend-item">
+<span class="legend-box current"></span>
+Current
+</div>
+
+</div>
+<div class="timer" id="timer">
+⏱ 30:00
+</div>
+
+<div class="progress">
+<div class="progress-bar"></div>
+</div>
+
+<h3 id="questionCount">
+Question 1 / 20
+</h3>
+
+<div class="question" id="question">
+Loading Question...
+</div>
+
+<div id="options"></div>
+
+<div class="buttons">
+
+<button class="next-btn" id="prevBtn">
+⬅ Previous
+</button>
+
+<button class="next-btn" id="nextBtn">
+Next ➡
+</button>
+
+</div>
+</div>
+
+<div id="resultPopup">
+
+<h2>Exam Submitted Successfully</h2>
+
+<p id="scoreText"></p>
+
+<button onclick="viewResult()">
+View Result
+</button>
+
+</div>
+<script>
+
+const category =
+localStorage.getItem(
+"selectedCategory"
+);
+
+document.getElementById(
+"categoryName"
+).innerText = category;
+const htmlQuestions = [
+
+{
+question:"What does HTML stand for?",
+options:["Hyper Text Markup Language","Hyper Transfer Markup Language","High Text Machine Language","Hyper Tool Markup Language"],
+answer:"Hyper Text Markup Language"
+},
+
+{
+question:"Which tag is used to create a hyperlink?",
+options:["Anchor Tag","Link Tag","Href Tag","URL Tag"],
+answer:"Anchor Tag"
+},
+
+{
+question:"Which tag is used to insert an image?",
+options:["img","image","picture","src"],
+answer:"img"
+},
+
+{
+question:"Which tag is used for the largest heading?",
+options:["h1","h6","head","title"],
+answer:"h1"
+},
+
+{
+question:"Which tag is used to create a paragraph?",
+options:["p","para","text","paragraph"],
+answer:"p"
+},
+
+{
+question:"Which tag is used to create a line break?",
+options:["br","break","lb","newline"],
+answer:"br"
+},
+
+{
+question:"Which tag is used to create an unordered list?",
+options:["ul","ol","li","list"],
+answer:"ul"
+},
+
+{
+question:"Which tag is used to create an ordered list?",
+options:["ol","ul","li","list"],
+answer:"ol"
+},
+
+{
+question:"Which tag is used to create a table?",
+options:["table","tb","tr","td"],
+answer:"table"
+},
+
+{
+question:"Which HTML tag contains the page title?",
+options:["title","head","meta","header"],
+answer:"title"
+},
+
+{
+question:"Which tag is used to create a form?",
+options:["form","input","label","fieldset"],
+answer:"form"
+},
+
+{
+question:"Which tag is used to take user input?",
+options:["input","form","button","textarea"],
+answer:"input"
+},
+
+{
+question:"Which attribute specifies an image path?",
+options:["src","href","link","path"],
+answer:"src"
+},
+
+{
+question:"Which attribute specifies a hyperlink URL?",
+options:["href","src","url","link"],
+answer:"href"
+},
+
+{
+question:"Which tag is used to create a button?",
+options:["button","btn","click","input"],
+answer:"button"
+},
+
+{
+question:"Which tag creates a horizontal line?",
+options:["hr","line","br","border"],
+answer:"hr"
+},
+
+{
+question:"Which tag is used for dropdown lists?",
+options:["select","option","list","dropdown"],
+answer:"select"
+},
+
+{
+question:"Which tag contains page metadata?",
+options:["meta","head","title","body"],
+answer:"meta"
+},
+
+{
+question:"Which section contains visible webpage content?",
+options:["body","head","title","meta"],
+answer:"body"
+},
+
+{
+question:"Which tag is used to create a text area?",
+options:["textarea","textbox","input","area"],
+answer:"textarea"
+}
+
+];
+const jsQuestions = [
+
+{
+question:"What is JavaScript mainly used for?",
+options:[
+"Web Interactivity",
+"Database Management",
+"Operating System",
+"Networking"
+],
+answer:"Web Interactivity"
+},
+
+{
+question:"Who developed JavaScript?",
+options:[
+"Netscape",
+"Microsoft",
+"Google",
+"Apple"
+],
+answer:"Netscape"
+},
+
+{
+question:"Which tag is used to add JavaScript in HTML?",
+options:[
+"script",
+"javascript",
+"js",
+"code"
+],
+answer:"script"
+},
+
+{
+question:"Which keyword is used to declare a variable?",
+options:[
+"let",
+"print",
+"input",
+"show"
+],
+answer:"let"
+},
+
+{
+question:"Which keyword declares a constant?",
+options:[
+"const",
+"var",
+"let",
+"constant"
+],
+answer:"const"
+},
+
+{
+question:"Which keyword was used before let and const?",
+options:[
+"var",
+"int",
+"string",
+"value"
+],
+answer:"var"
+},
+
+{
+question:"Which function prints output in console?",
+options:[
+"console.log()",
+"print()",
+"show()",
+"display()"
+],
+answer:"console.log()"
+},
+
+{
+question:"Which function displays a popup message?",
+options:[
+"alert()",
+"prompt()",
+"confirm()",
+"message()"
+],
+answer:"alert()"
+},
+
+{
+question:"Which function takes input from user?",
+options:[
+"prompt()",
+"alert()",
+"confirm()",
+"input()"
+],
+answer:"prompt()"
+},
+
+{
+question:"Which function shows OK/Cancel box?",
+options:[
+"confirm()",
+"prompt()",
+"alert()",
+"check()"
+],
+answer:"confirm()"
+},
+
+{
+question:"Which symbol is used for single-line comments?",
+options:[
+"//",
+"#",
+"/*",
+"--"
+],
+answer:"//"
+},
+
+{
+question:"Which symbol starts a block comment?",
+options:[
+"/*",
+"//",
+"#",
+"--"
+],
+answer:"/*"
+},
+
+{
+question:"Which operator is used for addition?",
+options:[
+"+",
+"-",
+"*",
+"/"
+],
+answer:"+"
+},
+
+{
+question:"Which operator checks equality?",
+options:[
+"==",
+"=",
+"!=",
+"+="
+],
+answer:"=="
+},
+
+{
+question:"Which operator checks strict equality?",
+options:[
+"===",
+"==",
+"=",
+"!=="
+],
+answer:"==="
+},
+
+{
+question:"Which data type stores text?",
+options:[
+"String",
+"Boolean",
+"Number",
+"Array"
+],
+answer:"String"
+},
+
+{
+question:"Which data type stores true or false values?",
+options:[
+"Boolean",
+"String",
+"Number",
+"Object"
+],
+answer:"Boolean"
+},
+
+{
+question:"Which keyword is used for conditions?",
+options:[
+"if",
+"for",
+"while",
+"switch"
+],
+answer:"if"
+},
+
+{
+question:"Which loop repeats code multiple times?",
+options:[
+"for",
+"if",
+"let",
+"const"
+],
+answer:"for"
+},
+
+{
+question:"Which loop runs while condition is true?",
+options:[
+"while",
+"for",
+"if",
+"switch"
+],
+answer:"while"
+}
+
+];
+const cssQuestions = [
+
+{
+question:"What does CSS stand for?",
+options:[
+"Cascading Style Sheets",
+"Computer Style Sheets",
+"Creative Style Sheets",
+"Colorful Style Sheets"
+],
+answer:"Cascading Style Sheets"
+},
+
+{
+question:"Which property changes text color?",
+options:[
+"color",
+"text-color",
+"font-color",
+"background-color"
+],
+answer:"color"
+},
+
+{
+question:"Which property changes background color?",
+options:[
+"background-color",
+"bgcolor",
+"color",
+"background"
+],
+answer:"background-color"
+},
+
+{
+question:"Which CSS property controls text size?",
+options:[
+"font-size",
+"text-size",
+"font-style",
+"size"
+],
+answer:"font-size"
+},
+
+{
+question:"Which symbol is used for class selector?",
+options:[
+".",
+"#",
+"*",
+"@"
+],
+answer:"."
+},
+
+{
+question:"Which symbol is used for ID selector?",
+options:[
+"#",
+".",
+"*",
+"@"
+],
+answer:"#"
+},
+
+{
+question:"Which property makes text bold?",
+options:[
+"font-weight",
+"font-style",
+"text-weight",
+"bold"
+],
+answer:"font-weight"
+},
+
+{
+question:"Which property aligns text?",
+options:[
+"text-align",
+"align",
+"font-align",
+"text-position"
+],
+answer:"text-align"
+},
+
+{
+question:"Which value centers text?",
+options:[
+"center",
+"middle",
+"left",
+"right"
+],
+answer:"center"
+},
+
+{
+question:"Which property changes font family?",
+options:[
+"font-family",
+"font-style",
+"text-font",
+"family"
+],
+answer:"font-family"
+},
+
+{
+question:"Which property adds space inside an element?",
+options:[
+"padding",
+"margin",
+"spacing",
+"border"
+],
+answer:"padding"
+},
+
+{
+question:"Which property adds space outside an element?",
+options:[
+"margin",
+"padding",
+"spacing",
+"border"
+],
+answer:"margin"
+},
+
+{
+question:"Which property creates rounded corners?",
+options:[
+"border-radius",
+"corner-radius",
+"round-border",
+"radius"
+],
+answer:"border-radius"
+},
+
+{
+question:"Which property adds shadow to text?",
+options:[
+"text-shadow",
+"box-shadow",
+"shadow",
+"font-shadow"
+],
+answer:"text-shadow"
+},
+
+{
+question:"Which property adds shadow to boxes?",
+options:[
+"box-shadow",
+"text-shadow",
+"shadow",
+"border-shadow"
+],
+answer:"box-shadow"
+},
+
+{
+question:"Which property controls element width?",
+options:[
+"width",
+"size",
+"length",
+"max-width"
+],
+answer:"width"
+},
+
+{
+question:"Which property controls element height?",
+options:[
+"height",
+"size",
+"length",
+"max-height"
+],
+answer:"height"
+},
+
+{
+question:"Which CSS property hides an element?",
+options:[
+"display:none",
+"visibility:show",
+"hide:true",
+"remove"
+],
+answer:"display:none"
+},
+
+{
+question:"Which value makes an element flex container?",
+options:[
+"flex",
+"block",
+"inline",
+"grid"
+],
+answer:"flex"
+},
+
+{
+question:"Which property changes the mouse cursor?",
+options:[
+"cursor",
+"pointer",
+"mouse",
+"hover"
+],
+answer:"cursor"
+}
+
+];
+
+const pythonQuestions = [
+
+{
+question:"Who created Python?",
+options:[
+"Guido van Rossum",
+"James Gosling",
+"Dennis Ritchie",
+"Bjarne Stroustrup"
+],
+answer:"Guido van Rossum"
+},
+
+{
+question:"Python is a ____ language.",
+options:[
+"Programming",
+"Markup",
+"Database",
+"Operating System"
+],
+answer:"Programming"
+},
+
+{
+question:"Which keyword is used to define a function?",
+options:[
+"def",
+"function",
+"fun",
+"define"
+],
+answer:"def"
+},
+
+{
+question:"Which symbol is used for comments?",
+options:[
+"#",
+"//",
+"/*",
+"--"
+],
+answer:"#"
+},
+
+{
+question:"Which data type stores True or False?",
+options:[
+"Boolean",
+"Integer",
+"String",
+"Float"
+],
+answer:"Boolean"
+},
+
+{
+question:"Which function is used to display output?",
+options:[
+"print()",
+"show()",
+"display()",
+"output()"
+],
+answer:"print()"
+},
+
+{
+question:"Which function is used to get user input?",
+options:[
+"input()",
+"get()",
+"scan()",
+"read()"
+],
+answer:"input()"
+},
+
+{
+question:"Which data type stores text?",
+options:[
+"String",
+"Integer",
+"Float",
+"Boolean"
+],
+answer:"String"
+},
+
+{
+question:"Which keyword is used for conditions?",
+options:[
+"if",
+"for",
+"while",
+"def"
+],
+answer:"if"
+},
+
+{
+question:"Which loop repeats a block multiple times?",
+options:[
+"for",
+"if",
+"def",
+"print"
+],
+answer:"for"
+},
+
+{
+question:"Which loop runs while condition is true?",
+options:[
+"while",
+"for",
+"if",
+"loop"
+],
+answer:"while"
+},
+
+{
+question:"Which keyword is used to create a class?",
+options:[
+"class",
+"object",
+"struct",
+"define"
+],
+answer:"class"
+},
+
+{
+question:"Which symbol is used for assignment?",
+options:[
+"=",
+"==",
+":",
+"->"
+],
+answer:"="
+},
+
+{
+question:"Which operator checks equality?",
+options:[
+"==",
+"=",
+"!=",
+">="
+],
+answer:"=="
+},
+
+{
+question:"Which data type stores decimal values?",
+options:[
+"Float",
+"Integer",
+"String",
+"Boolean"
+],
+answer:"Float"
+},
+
+{
+question:"Which keyword is used to import modules?",
+options:[
+"import",
+"include",
+"using",
+"module"
+],
+answer:"import"
+},
+
+{
+question:"Which function gives length of a list?",
+options:[
+"len()",
+"length()",
+"size()",
+"count()"
+],
+answer:"len()"
+},
+
+{
+question:"Which bracket is used for lists?",
+options:[
+"[]",
+"{}",
+"()",
+"<>"
+],
+answer:"[]"
+},
+
+{
+question:"Which bracket is used for tuples?",
+options:[
+"()",
+"[]",
+"{}",
+"<>"
+],
+answer:"()"
+},
+
+{
+question:"Which data structure stores key-value pairs?",
+options:[
+"Dictionary",
+"List",
+"Tuple",
+"Set"
+],
+answer:"Dictionary"
+}
+
+];
+const javaQuestions = [
+
+{
+question:"Who developed Java?",
+options:[
+"James Gosling",
+"Guido van Rossum",
+"Dennis Ritchie",
+"Bjarne Stroustrup"
+],
+answer:"James Gosling"
+},
+
+{
+question:"Java is a ____ language.",
+options:[
+"Programming",
+"Markup",
+"Database",
+"Scripting"
+],
+answer:"Programming"
+},
+
+{
+question:"Which keyword is used to create a class?",
+options:[
+"class",
+"Class",
+"define",
+"struct"
+],
+answer:"class"
+},
+
+{
+question:"Which method is the entry point of a Java program?",
+options:[
+"main()",
+"start()",
+"run()",
+"execute()"
+],
+answer:"main()"
+},
+
+{
+question:"Which keyword is used to create an object?",
+options:[
+"new",
+"create",
+"object",
+"make"
+],
+answer:"new"
+},
+
+{
+question:"Java source code is saved with which extension?",
+options:[
+".java",
+".class",
+".js",
+".py"
+],
+answer:".java"
+},
+
+{
+question:"Compiled Java code is stored in?",
+options:[
+".class",
+".java",
+".exe",
+".jar"
+],
+answer:".class"
+},
+
+{
+question:"What does JVM stand for?",
+options:[
+"Java Virtual Machine",
+"Java Variable Method",
+"Java Verified Machine",
+"Java Version Manager"
+],
+answer:"Java Virtual Machine"
+},
+
+{
+question:"What does JDK stand for?",
+options:[
+"Java Development Kit",
+"Java Design Kit",
+"Java Deployment Kit",
+"Java Debug Kit"
+],
+answer:"Java Development Kit"
+},
+
+{
+question:"Which keyword is used for inheritance?",
+options:[
+"extends",
+"implements",
+"inherit",
+"super"
+],
+answer:"extends"
+},
+
+{
+question:"Which keyword is used to inherit an interface?",
+options:[
+"implements",
+"extends",
+"interface",
+"inherit"
+],
+answer:"implements"
+},
+
+{
+question:"Which data type stores whole numbers?",
+options:[
+"int",
+"float",
+"double",
+"char"
+],
+answer:"int"
+},
+
+{
+question:"Which data type stores decimal numbers?",
+options:[
+"double",
+"int",
+"boolean",
+"char"
+],
+answer:"double"
+},
+
+{
+question:"Which data type stores true or false values?",
+options:[
+"boolean",
+"int",
+"char",
+"String"
+],
+answer:"boolean"
+},
+
+{
+question:"Which keyword is used for conditions?",
+options:[
+"if",
+"for",
+"while",
+"switch"
+],
+answer:"if"
+},
+
+{
+question:"Which loop is used when iterations are known?",
+options:[
+"for",
+"while",
+"do-while",
+"if"
+],
+answer:"for"
+},
+
+{
+question:"Which package is imported automatically in Java?",
+options:[
+"java.lang",
+"java.util",
+"java.io",
+"java.net"
+],
+answer:"java.lang"
+},
+
+{
+question:"Which class is used for output in Java?",
+options:[
+"System.out",
+"Scanner",
+"PrintWriter",
+"Console"
+],
+answer:"System.out"
+},
+
+{
+question:"Which class is used to take user input?",
+options:[
+"Scanner",
+"Input",
+"Reader",
+"ConsoleInput"
+],
+answer:"Scanner"
+},
+
+{
+question:"Java follows which principle?",
+options:[
+"Object Oriented Programming",
+"Procedural Programming",
+"Functional Programming",
+"Markup Programming"
+],
+answer:"Object Oriented Programming"
+}
+
+];
+const cQuestions = [
+
+{
+question:"Who developed the C language?",
+options:[
+"Dennis Ritchie",
+"James Gosling",
+"Guido van Rossum",
+"Bjarne Stroustrup"
+],
+answer:"Dennis Ritchie"
+},
+
+{
+question:"C language was developed at?",
+options:[
+"Bell Labs",
+"Microsoft",
+"Google",
+"IBM"
+],
+answer:"Bell Labs"
+},
+
+{
+question:"Which symbol is used to end a statement in C?",
+options:[
+";",
+":",
+".",
+","
+],
+answer:";"
+},
+
+{
+question:"Which function is used for output in C?",
+options:[
+"printf()",
+"print()",
+"cout",
+"echo()"
+],
+answer:"printf()"
+},
+
+{
+question:"Which function is used for input in C?",
+options:[
+"scanf()",
+"input()",
+"cin",
+"read()"
+],
+answer:"scanf()"
+},
+
+{
+question:"Which header file contains printf()?",
+options:[
+"stdio.h",
+"conio.h",
+"math.h",
+"string.h"
+],
+answer:"stdio.h"
+},
+
+{
+question:"Which keyword is used to declare an integer?",
+options:[
+"int",
+"integer",
+"num",
+"number"
+],
+answer:"int"
+},
+
+{
+question:"Which data type stores decimal values?",
+options:[
+"float",
+"int",
+"char",
+"void"
+],
+answer:"float"
+},
+
+{
+question:"Which data type stores a single character?",
+options:[
+"char",
+"string",
+"text",
+"letter"
+],
+answer:"char"
+},
+
+{
+question:"Which operator is used for addition?",
+options:[
+"+",
+"-",
+"*",
+"/"
+],
+answer:"+"
+},
+
+{
+question:"Which operator is used for comparison?",
+options:[
+"==",
+"=",
+":=",
+"<>"
+],
+answer:"=="
+},
+
+{
+question:"Which keyword is used for conditions?",
+options:[
+"if",
+"for",
+"loop",
+"switcher"
+],
+answer:"if"
+},
+
+{
+question:"Which loop executes while condition is true?",
+options:[
+"while",
+"for",
+"if",
+"case"
+],
+answer:"while"
+},
+
+{
+question:"Which loop is best when iterations are known?",
+options:[
+"for",
+"while",
+"do while",
+"if"
+],
+answer:"for"
+},
+
+{
+question:"Which keyword is used to define a function return type?",
+options:[
+"int",
+"return",
+"void",
+"define"
+],
+answer:"void"
+},
+
+{
+question:"Which statement exits a loop?",
+options:[
+"break",
+"exit",
+"stop",
+"return"
+],
+answer:"break"
+},
+
+{
+question:"Which statement skips current iteration?",
+options:[
+"continue",
+"break",
+"skip",
+"next"
+],
+answer:"continue"
+},
+
+{
+question:"Which symbol is used for single-line comments?",
+options:[
+"//",
+"#",
+"--",
+"/*"
+],
+answer:"//"
+},
+
+{
+question:"Which symbol starts a block comment?",
+options:[
+"/*",
+"//",
+"#",
+"--"
+],
+answer:"/*"
+},
+
+{
+question:"C is mainly a ____ language.",
+options:[
+"Procedural",
+"Object Oriented",
+"Markup",
+"Scripting"
+],
+answer:"Procedural"
+}
+
+];
+const dbmsQuestions = [
+
+{
+question:"What does DBMS stand for?",
+options:[
+"Database Management System",
+"Data Backup Management System",
+"Digital Base Management System",
+"Database Monitoring System"
+],
+answer:"Database Management System"
+},
+
+{
+question:"Which language is used to interact with databases?",
+options:[
+"SQL",
+"HTML",
+"CSS",
+"Python"
+],
+answer:"SQL"
+},
+
+{
+question:"What is a database?",
+options:[
+"Collection of related data",
+"Programming Language",
+"Operating System",
+"Web Browser"
+],
+answer:"Collection of related data"
+},
+
+{
+question:"Which key uniquely identifies a record?",
+options:[
+"Primary Key",
+"Foreign Key",
+"Candidate Key",
+"Alternate Key"
+],
+answer:"Primary Key"
+},
+
+{
+question:"Which key creates relationship between tables?",
+options:[
+"Foreign Key",
+"Primary Key",
+"Unique Key",
+"Super Key"
+],
+answer:"Foreign Key"
+},
+
+{
+question:"Which SQL command retrieves data?",
+options:[
+"SELECT",
+"INSERT",
+"UPDATE",
+"DELETE"
+],
+answer:"SELECT"
+},
+
+{
+question:"Which SQL command inserts data?",
+options:[
+"INSERT",
+"SELECT",
+"UPDATE",
+"DELETE"
+],
+answer:"INSERT"
+},
+
+{
+question:"Which SQL command modifies data?",
+options:[
+"UPDATE",
+"INSERT",
+"DELETE",
+"ALTER"
+],
+answer:"UPDATE"
+},
+
+{
+question:"Which SQL command removes data?",
+options:[
+"DELETE",
+"DROP",
+"REMOVE",
+"CLEAR"
+],
+answer:"DELETE"
+},
+
+{
+question:"Which SQL clause filters records?",
+options:[
+"WHERE",
+"ORDER BY",
+"GROUP BY",
+"HAVING"
+],
+answer:"WHERE"
+},
+
+{
+question:"Which SQL clause sorts records?",
+options:[
+"ORDER BY",
+"WHERE",
+"GROUP BY",
+"HAVING"
+],
+answer:"ORDER BY"
+},
+
+{
+question:"What is normalization?",
+options:[
+"Reducing data redundancy",
+"Deleting records",
+"Creating tables",
+"Sorting data"
+],
+answer:"Reducing data redundancy"
+},
+
+{
+question:"Which normal form removes repeating groups?",
+options:[
+"1NF",
+"2NF",
+"3NF",
+"BCNF"
+],
+answer:"1NF"
+},
+
+{
+question:"What is a table row called?",
+options:[
+"Record",
+"Field",
+"Column",
+"Attribute"
+],
+answer:"Record"
+},
+
+{
+question:"What is a table column called?",
+options:[
+"Field",
+"Record",
+"Tuple",
+"Row"
+],
+answer:"Field"
+},
+
+{
+question:"Which SQL command creates a table?",
+options:[
+"CREATE TABLE",
+"MAKE TABLE",
+"NEW TABLE",
+"BUILD TABLE"
+],
+answer:"CREATE TABLE"
+},
+
+{
+question:"Which command removes a table completely?",
+options:[
+"DROP",
+"DELETE",
+"REMOVE",
+"CLEAR"
+],
+answer:"DROP"
+},
+
+{
+question:"What does SQL stand for?",
+options:[
+"Structured Query Language",
+"Simple Query Language",
+"Standard Query Logic",
+"Structured Question Language"
+],
+answer:"Structured Query Language"
+},
+
+{
+question:"Which JOIN returns matching records from both tables?",
+options:[
+"INNER JOIN",
+"LEFT JOIN",
+"RIGHT JOIN",
+"FULL JOIN"
+],
+answer:"INNER JOIN"
+},
+
+{
+question:"DBMS mainly helps in?",
+options:[
+"Managing Data",
+"Creating Images",
+"Browsing Internet",
+"Compiling Code"
+],
+answer:"Managing Data"
+}
+
+];
+const awsQuestions = [
+
+{
+question:"What does AWS stand for?",
+options:[
+"Amazon Web Services",
+"Amazon Web System",
+"Advanced Web Services",
+"Application Web Services"
+],
+answer:"Amazon Web Services"
+},
+
+{
+question:"Who provides AWS?",
+options:[
+"Amazon",
+"Google",
+"Microsoft",
+"IBM"
+],
+answer:"Amazon"
+},
+
+{
+question:"Which AWS service provides virtual servers?",
+options:[
+"EC2",
+"S3",
+"IAM",
+"RDS"
+],
+answer:"EC2"
+},
+
+{
+question:"Which AWS service is used for object storage?",
+options:[
+"S3",
+"EC2",
+"Lambda",
+"VPC"
+],
+answer:"S3"
+},
+
+{
+question:"What does EC2 stand for?",
+options:[
+"Elastic Compute Cloud",
+"Elastic Cloud Compute",
+"Electronic Compute Cloud",
+"Extended Compute Cloud"
+],
+answer:"Elastic Compute Cloud"
+},
+
+{
+question:"Which AWS service is used for databases?",
+options:[
+"RDS",
+"S3",
+"IAM",
+"CloudFront"
+],
+answer:"RDS"
+},
+
+{
+question:"Which service manages users and permissions?",
+options:[
+"IAM",
+"EC2",
+"S3",
+"RDS"
+],
+answer:"IAM"
+},
+
+{
+question:"What does IAM stand for?",
+options:[
+"Identity and Access Management",
+"Internet Access Management",
+"Identity Account Manager",
+"Internal Access Manager"
+],
+answer:"Identity and Access Management"
+},
+
+{
+question:"Which AWS service runs code without servers?",
+options:[
+"Lambda",
+"EC2",
+"RDS",
+"S3"
+],
+answer:"Lambda"
+},
+
+{
+question:"Which AWS service is used for content delivery?",
+options:[
+"CloudFront",
+"Lambda",
+"S3",
+"VPC"
+],
+answer:"CloudFront"
+},
+
+{
+question:"Which AWS service creates a private network?",
+options:[
+"VPC",
+"EC2",
+"IAM",
+"SNS"
+],
+answer:"VPC"
+},
+
+{
+question:"What does VPC stand for?",
+options:[
+"Virtual Private Cloud",
+"Virtual Public Cloud",
+"Verified Private Cloud",
+"Virtual Protected Cloud"
+],
+answer:"Virtual Private Cloud"
+},
+
+{
+question:"Which service monitors AWS resources?",
+options:[
+"CloudWatch",
+"CloudTrail",
+"SNS",
+"SQS"
+],
+answer:"CloudWatch"
+},
+
+{
+question:"Which AWS service tracks API activity?",
+options:[
+"CloudTrail",
+"CloudWatch",
+"Lambda",
+"EC2"
+],
+answer:"CloudTrail"
+},
+
+{
+question:"Which service sends notifications?",
+options:[
+"SNS",
+"SQS",
+"EC2",
+"S3"
+],
+answer:"SNS"
+},
+
+{
+question:"What does SNS stand for?",
+options:[
+"Simple Notification Service",
+"Secure Notification Service",
+"Simple Network Service",
+"System Notification Service"
+],
+answer:"Simple Notification Service"
+},
+
+{
+question:"Which service provides message queues?",
+options:[
+"SQS",
+"SNS",
+"RDS",
+"EC2"
+],
+answer:"SQS"
+},
+
+{
+question:"What does SQS stand for?",
+options:[
+"Simple Queue Service",
+"Secure Queue Service",
+"Simple Query Service",
+"System Queue Service"
+],
+answer:"Simple Queue Service"
+},
+
+{
+question:"Which AWS pricing model is pay-as-you-go?",
+options:[
+"On-Demand",
+"Reserved",
+"Dedicated",
+"Spot"
+],
+answer:"On-Demand"
+},
+
+{
+question:"AWS is mainly a?",
+options:[
+"Cloud Computing Platform",
+"Programming Language",
+"Database",
+"Operating System"
+],
+answer:"Cloud Computing Platform"
+}
+
+];
+const aptitudeQuestions = [
+
+{
+question:"What is 25% of 200?",
+options:[
+"50",
+"25",
+"75",
+"100"
+],
+answer:"50"
+},
+
+{
+question:"If a train travels 60 km in 1 hour, how far in 5 hours?",
+options:[
+"300 km",
+"250 km",
+"350 km",
+"200 km"
+],
+answer:"300 km"
+},
+
+{
+question:"What is 15 + 27?",
+options:[
+"42",
+"41",
+"43",
+"40"
+],
+answer:"42"
+},
+
+{
+question:"What is the square of 12?",
+options:[
+"144",
+"124",
+"134",
+"154"
+],
+answer:"144"
+},
+
+{
+question:"What is the cube of 3?",
+options:[
+"27",
+"9",
+"18",
+"36"
+],
+answer:"27"
+},
+
+{
+question:"If a product costs ₹500 and discount is 10%, what is discount amount?",
+options:[
+"50",
+"25",
+"100",
+"75"
+],
+answer:"50"
+},
+
+{
+question:"What is 3/4 of 100?",
+options:[
+"75",
+"25",
+"50",
+"100"
+],
+answer:"75"
+},
+
+{
+question:"What is the average of 10, 20, 30?",
+options:[
+"20",
+"15",
+"25",
+"30"
+],
+answer:"20"
+},
+
+{
+question:"If x = 5, what is x²?",
+options:[
+"25",
+"10",
+"15",
+"20"
+],
+answer:"25"
+},
+
+{
+question:"What is 20% of 150?",
+options:[
+"30",
+"20",
+"25",
+"35"
+],
+answer:"30"
+},
+
+{
+question:"A car travels 120 km in 2 hours. Speed is?",
+options:[
+"60 km/h",
+"50 km/h",
+"70 km/h",
+"80 km/h"
+],
+answer:"60 km/h"
+},
+
+{
+question:"What is the next number: 2, 4, 6, 8, ?",
+options:[
+"10",
+"12",
+"14",
+"16"
+],
+answer:"10"
+},
+
+{
+question:"What is 100 ÷ 5?",
+options:[
+"20",
+"25",
+"15",
+"10"
+],
+answer:"20"
+},
+
+{
+question:"What is 7 × 8?",
+options:[
+"56",
+"48",
+"64",
+"58"
+],
+answer:"56"
+},
+
+{
+question:"If 5 workers complete a job in 10 days, total work is?",
+options:[
+"50 worker-days",
+"40 worker-days",
+"60 worker-days",
+"30 worker-days"
+],
+answer:"50 worker-days"
+},
+
+{
+question:"What is the simple interest on ₹1000 at 10% for 1 year?",
+options:[
+"100",
+"200",
+"50",
+"150"
+],
+answer:"100"
+},
+
+{
+question:"What is the value of 9²?",
+options:[
+"81",
+"72",
+"91",
+"99"
+],
+answer:"81"
+},
+
+{
+question:"Which number is divisible by 5?",
+options:[
+"25",
+"23",
+"27",
+"29"
+],
+answer:"25"
+},
+
+{
+question:"What is 18 + 24?",
+options:[
+"42",
+"40",
+"44",
+"46"
+],
+answer:"42"
+},
+
+{
+question:"A shopkeeper buys for ₹200 and sells for ₹250. Profit is?",
+options:[
+"₹50",
+"₹25",
+"₹75",
+"₹100"
+],
+answer:"₹50"
+}
+
+];
+const codingQuestions = [
+
+{
+question:"What is the time complexity of Binary Search?",
+options:[
+"O(log n)",
+"O(n)",
+"O(n log n)",
+"O(1)"
+],
+answer:"O(log n)"
+},
+
+{
+question:"Which data structure follows FIFO?",
+options:[
+"Queue",
+"Stack",
+"Tree",
+"Graph"
+],
+answer:"Queue"
+},
+
+{
+question:"Which data structure follows LIFO?",
+options:[
+"Stack",
+"Queue",
+"Tree",
+"Array"
+],
+answer:"Stack"
+},
+
+{
+question:"What is the worst-case time complexity of Linear Search?",
+options:[
+"O(n)",
+"O(log n)",
+"O(1)",
+"O(n²)"
+],
+answer:"O(n)"
+},
+
+{
+question:"Which sorting algorithm has average complexity O(n log n)?",
+options:[
+"Merge Sort",
+"Bubble Sort",
+"Selection Sort",
+"Insertion Sort"
+],
+answer:"Merge Sort"
+},
+
+{
+question:"Which data structure is used in recursion?",
+options:[
+"Stack",
+"Queue",
+"Array",
+"Linked List"
+],
+answer:"Stack"
+},
+
+{
+question:"Which traversal visits Root, Left, Right?",
+options:[
+"Preorder",
+"Inorder",
+"Postorder",
+"Level Order"
+],
+answer:"Preorder"
+},
+
+{
+question:"Which traversal visits Left, Root, Right?",
+options:[
+"Inorder",
+"Preorder",
+"Postorder",
+"Level Order"
+],
+answer:"Inorder"
+},
+
+{
+question:"Which traversal visits Left, Right, Root?",
+options:[
+"Postorder",
+"Inorder",
+"Preorder",
+"Level Order"
+],
+answer:"Postorder"
+},
+
+{
+question:"Which data structure stores key-value pairs?",
+options:[
+"Hash Table",
+"Stack",
+"Queue",
+"Tree"
+],
+answer:"Hash Table"
+},
+
+{
+question:"Which algorithm is used to find shortest path?",
+options:[
+"Dijkstra",
+"Binary Search",
+"Merge Sort",
+"BFS"
+],
+answer:"Dijkstra"
+},
+
+{
+question:"What is the first index of an array in C?",
+options:[
+"0",
+"1",
+"-1",
+"2"
+],
+answer:"0"
+},
+
+{
+question:"Which technique solves problems by dividing into subproblems?",
+options:[
+"Dynamic Programming",
+"Linear Search",
+"Traversal",
+"Hashing"
+],
+answer:"Dynamic Programming"
+},
+
+{
+question:"Which data structure is best for BFS?",
+options:[
+"Queue",
+"Stack",
+"Array",
+"Tree"
+],
+answer:"Queue"
+},
+
+{
+question:"Which data structure is best for DFS?",
+options:[
+"Stack",
+"Queue",
+"Array",
+"Linked List"
+],
+answer:"Stack"
+},
+
+{
+question:"What is the time complexity of accessing an array element?",
+options:[
+"O(1)",
+"O(n)",
+"O(log n)",
+"O(n²)"
+],
+answer:"O(1)"
+},
+
+{
+question:"Which sorting algorithm repeatedly swaps adjacent elements?",
+options:[
+"Bubble Sort",
+"Merge Sort",
+"Quick Sort",
+"Heap Sort"
+],
+answer:"Bubble Sort"
+},
+
+{
+question:"Which sorting algorithm selects minimum element repeatedly?",
+options:[
+"Selection Sort",
+"Bubble Sort",
+"Insertion Sort",
+"Merge Sort"
+],
+answer:"Selection Sort"
+},
+
+{
+question:"Which sorting algorithm inserts elements into correct position?",
+options:[
+"Insertion Sort",
+"Selection Sort",
+"Bubble Sort",
+"Quick Sort"
+],
+answer:"Insertion Sort"
+},
+
+{
+question:"Competitive programming mainly focuses on?",
+options:[
+"Problem Solving",
+"Web Design",
+"Database Design",
+"Cloud Computing"
+],
+answer:"Problem Solving"
+}
+
+];
+let questions = [];
+
+if(category === "HTML"){
+questions = htmlQuestions;
+}
+else if(category === "CSS"){
+questions = cssQuestions;
+}
+else if(category === "Python"){
+questions = pythonQuestions;
+}
+else if(category === "JavaScript"){
+questions = jsQuestions;
+}
+else if(category === "Java"){
+questions = javaQuestions;
+}
+else if(category === "C Programming"){
+questions = cQuestions;
+}
+else if(category === "AWS"){
+questions = awsQuestions;
+}
+else if(category === "DBMS"){
+questions = dbmsQuestions;
+}
+else if(category === "Aptitude"){
+questions = aptitudeQuestions;
+}
+else if(category === "Competitive Coding"){
+questions = codingQuestions;
+}
+let currentQuestion = 0;
+let userAnswers=[];
+let score = 0;
+function loadQuestion(){
+
+const q = questions[currentQuestion];
+
+document.getElementById("question").innerText =
+q.question;
+
+document.getElementById("questionCount").innerText =
+`Question ${currentQuestion + 1} / ${questions.length}`;
+
+let optionsHTML = "";
+
+q.options.forEach(option => {
+
+optionsHTML += `
+<label class="option">
+<input
+type="radio"
+name="answer"
+value="${option}"
+>
+${option}
+</label>
+`;
+
+});
+
+document.getElementById("options").innerHTML =
+optionsHTML;
+updatePalette();
+let progress =
+((currentQuestion + 1) / questions.length) * 100;
+
+document.querySelector(".progress-bar")
+.style.width = progress + "%";
+const savedAnswer =
+userAnswers[currentQuestion];
+
+if(savedAnswer){
+
+document.querySelectorAll(
+'input[name="answer"]'
+).forEach(radio=>{
+
+if(radio.value === savedAnswer){
+radio.checked = true;
+}
+
+});
+
+}
+if(currentQuestion === questions.length - 1){
+
+document.getElementById("nextBtn")
+.innerText = "Submit Exam";
+
+document.getElementById("nextBtn")
+.classList.add("submit-btn");
+
+}
+else{
+
+document.getElementById("nextBtn")
+.innerText = "Next ➡";
+
+document.getElementById("nextBtn")
+.classList.remove("submit-btn");
+
+}
+}
+
+loadQuestion();
+createPalette();
+updatePalette();
+document.getElementById("nextBtn")
+.addEventListener("click",()=>{
+const selected =
+document.querySelector(
+'input[name="answer"]:checked'
+);
+
+if(selected){
+userAnswers[currentQuestion] =
+selected.value;
+updatePalette
+}
+if(currentQuestion < questions.length - 1){
+
+currentQuestion++;
+
+loadQuestion();
+
+}
+else{
+
+score = 0;
+
+questions.forEach((q,index)=>{
+
+if(userAnswers[index] === q.answer){
+score++;
+}
+
+});
+const currentUser =
+JSON.parse(
+localStorage.getItem("currentUser")
+);
+localStorage.setItem(
+"userAnswers",
+JSON.stringify(userAnswers)
+);
+
+localStorage.setItem(
+"questionsData",
+JSON.stringify(questions)
+);
+document.getElementById(
+"scoreText"
+).innerText =
+"Score : " +
+score +
+" / " +
+questions.length;
+
+document.getElementById(
+"resultPopup"
+).style.display = "block";
+
+}
+
+});
+document.getElementById("prevBtn")
+.addEventListener("click",()=>{
+
+if(currentQuestion > 0){
+
+currentQuestion--;
+
+loadQuestion();
+
+}
+
+});
+let timeLeft = 1800;
+function createPalette(){
+
+let html = "";
+
+for(let i=0; i<questions.length; i++){
+
+html += `
+<button
+class="q-btn"
+onclick="gotoQuestion(${i})"
+id="q${i}">
+${i+1}
+</button>
+`;
+
+}
+
+document.getElementById(
+"questionPalette"
+).innerHTML = html;
+
+}
+function updatePalette(){
+
+let buttons =
+document.querySelectorAll(
+"#questionPalette button"
+);
+
+buttons.forEach((btn,index)=>{
+
+btn.style.background = "#ef4444";
+btn.style.color = "white";
+
+if(userAnswers[index]){
+btn.style.background = "#22c55e";
+}
+
+if(index === currentQuestion){
+btn.style.background = "white";
+btn.style.color = "black";
+}
+
+});
+
+}
+function gotoQuestion(index){
+
+currentQuestion = index;
+
+loadQuestion();
+
+}
+function updatePalette(){
+
+document.querySelectorAll(".q-btn")
+.forEach((btn,index)=>{
+
+btn.classList.remove(
+"answered",
+"notanswered",
+"current"
+);
+
+if(index === currentQuestion){
+
+    btn.classList.add("current");
+
+    if(userAnswers[index]){
+        btn.classList.add("answered");
+    }
+
+}
+else if(userAnswers[index]){
+    btn.classList.add("answered");
+}
+else{
+    btn.classList.add("notanswered");
+}
+
+});
+
+}
+function startTimer(){
+
+const timer =
+document.getElementById("timer");
+
+setInterval(()=>{
+
+let minutes =
+Math.floor(timeLeft / 60);
+
+let seconds =
+timeLeft % 60;
+
+timer.innerText =
+`${minutes}:${seconds
+.toString()
+.padStart(2,"0")}`;
+
+if(timeLeft > 0){
+timeLeft--;
+}
+
+},1000);
+
+}
+
+startTimer();
+
+function viewResult(){
+
+localStorage.setItem(
+"finalScore",
+score
+);
+
+localStorage.setItem(
+"totalQuestions",
+questions.length
+);
+
+window.location.href =
+"result.html";
+
+}
+</script>
+
+</body>
+</html>

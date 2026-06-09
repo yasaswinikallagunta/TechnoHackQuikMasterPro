@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Instructions</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:
+linear-gradient(
+135deg,
+#0f172a,
+#111827,
+#1e1b4b,
+#312e81
+);
+background-size:400% 400%;
+animation:bg 10s ease infinite;
+overflow:hidden;
+}
+body::before{
+content:'';
+position:fixed;
+width:500px;
+height:500px;
+background:#8b5cf6;
+filter:blur(200px);
+top:-150px;
+right:-100px;
+opacity:.4;
+}
+body::after{
+content:'';
+position:fixed;
+width:500px;
+height:500px;
+background:#06b6d4;
+filter:blur(200px);
+bottom:-150px;
+left:-100px;
+opacity:.4;
+}
+@keyframes bg{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.card{
+width:100%;
+height:100vh;
+padding:60px;
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+background:transparent;
+}
+
+h1{
+font-size:60px;
+margin-bottom:15px;
+text-shadow:
+0 0 20px #06b6d4,
+0 0 40px #8b5cf6;
+}
+
+.info{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+margin:25px 0;
+}
+
+.box{
+padding:20px;
+border-radius:15px;
+background:rgba(255,255,255,.1);
+text-align:center;
+}
+
+.box h2{
+font-size:30px;
+}
+
+.rules{
+margin-top:20px;
+}
+
+.rules li{
+margin:12px 0;
+font-size:18px;
+}
+
+.btn{
+margin-top:30px;
+padding:18px 45px;
+border:none;
+border-radius:12px;
+font-size:22px;
+font-weight:bold;
+cursor:pointer;
+background:linear-gradient(135deg,#06b6d4,#8b5cf6);
+color:white;
+transition:.3s;
+}
+
+.btn:hover{
+transform:scale(1.08);
+box-shadow:
+0 0 20px #06b6d4,
+0 0 40px #8b5cf6;
+}
+
+.particles span{
+position:absolute;
+width:10px;
+height:10px;
+background:white;
+border-radius:50%;
+opacity:.4;
+animation:float 12s linear infinite;
+}
+
+.particles span:nth-child(1){left:10%;animation-delay:0s;}
+.particles span:nth-child(2){left:20%;animation-delay:2s;}
+.particles span:nth-child(3){left:35%;animation-delay:4s;}
+.particles span:nth-child(4){left:50%;animation-delay:1s;}
+.particles span:nth-child(5){left:65%;animation-delay:5s;}
+.particles span:nth-child(6){left:80%;animation-delay:3s;}
+
+@keyframes float{
+0%{
+transform:translateY(100vh);
+}
+100%{
+transform:translateY(-100vh);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="particles">
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+<span></span>
+</div>
+
+<div class="card">
+
+<h1 id="examTitle">
+Quiz Test
+</h1>
+
+<p>
+Read all instructions carefully before starting the exam.
+</p>
+
+<div class="info">
+
+<div class="box">
+<h2>20</h2>
+<p>Questions</p>
+</div>
+
+<div class="box">
+<h2>30</h2>
+<p>Minutes</p>
+</div>
+
+<div class="box">
+<h2>20</h2>
+<p>Marks</p>
+</div>
+
+</div>
+
+<h2>📋 Instructions</h2>
+
+<ul class="rules">
+<li>Each question carries 1 mark.</li>
+<li>No negative marking.</li>
+<li>Select only one answer.</li>
+<li>Do not refresh the page during exam.</li>
+<li>Complete all 20 questions within 30 minutes.</li>
+<li>Your score will be shown immediately after submission.</li>
+</ul>
+
+<button class="btn" onclick="startExam()">
+🚀 Start Exam
+</button>
+
+</div>
+
+<script>
+
+const category =
+localStorage.getItem("selectedCategory");
+
+document.getElementById("examTitle").innerText =
+category + " Quiz Test";
+
+function startExam(){
+
+const btn = document.querySelector(".btn");
+
+let time = 60;
+
+btn.disabled = true;
+
+const interval = setInterval(() => {
+
+btn.innerHTML =
+"⏳ Exam Starts In " + time + "s";
+
+time--;
+
+if(time < 0){
+
+clearInterval(interval);
+
+window.location.href =
+"quiz.html";
+
+}
+
+},1000);
+
+}
+
+</script>
+
+</body>
+</html>
